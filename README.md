@@ -83,6 +83,7 @@ npm install --save-dev typescript @types/node @types/express @types/ws eslint @t
 
 #### Create tsconfig.frontend.json
 
+add to tsc --init ... seciton params:
 ```bash
 tsc --init \
   --target ES2020 \
@@ -103,12 +104,11 @@ Then add include/exclude sections to `tsconfig.frontend.json`:
 ```json
 {
   "compilerOptions": { ... },
-  "include": ["src/frontend/**/*"],
+  "include": [
+    "src/frontend/**/*",
+    "src/global.d.ts"
+  ]
 }
-```
-
-```bash
-content=$(jq '. + {include: ["src/frontend/**/*"]}' tsconfig.frontend.json) && echo "$content" > tsconfig.frontend.json
 ```
 
 #### Create tsconfig.backend.json
@@ -134,10 +134,6 @@ Then add include/exclude sections to `tsconfig.backend.json`:
   "include": ["src/**/*"],
   "exclude": ["src/frontend"]
 }
-```
-
-```bash
-content=$(jq '. + {include: ["src/**/*"], exclude: ["src/frontend"]}' tsconfig.backend.json) && echo "$content" > tsconfig.backend.json
 ```
 
 #### Create nodemon.json

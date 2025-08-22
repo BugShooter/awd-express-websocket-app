@@ -1,0 +1,75 @@
+body {
+    height: 98vh;
+    margin: 1vh;
+    display: flex;
+    flex-direction: column;
+}
+
+#app {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-height: 0; /* allow overflow in flex container */
+}
+
+#room {
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 5px;
+    /* flex-shrink: 0; */
+}
+
+.chat-container {
+    display: flex;
+    flex-direction: row;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 10px;
+    margin: 10px 0;
+    flex-grow: 1;
+    min-height: 0; /* allow overflow in flex container */
+}
+
+#messages {
+    flex-grow: 1;
+    margin-right: 10px;
+}
+
+#users {
+    border-left: 1px solid #ccc;
+    padding-left: 10px;
+    overflow-y: auto;
+    flex: 0 0 200px; /* fixed width */
+}
+
+.actions {
+    display: flex;
+    margin-top: 10px;
+    align-items: center;
+}
+#usernameInput {
+    flex-grow: 0;
+    margin-right: 10px;
+    padding: 10px;
+    /* border-radius: 10px; */
+    /* border: 1px solid #ccc; */
+    border: none;
+}
+#usernameInput:focus {
+    outline: none;
+    border-bottom: 2px solid black;
+}
+#messageInput {
+    flex-grow: 1;
+    margin-right: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+}
+#sendMessageButton {
+    margin: 0;
+    padding: 10px 15px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    background-color: #f0f0f0;
+}
