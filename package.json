@@ -4,17 +4,21 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon src/index.ts",
-    "build": "tsc",
+    "watch:front": "tsc -p tsconfig.frontend.json --watch",
+    "watch:back": "nodemon",
+    "build": "tsc -p tsconfig.backend.json",
+    "dev": "concurrently \"npm:watch:front\" \"npm:watch:back\"",
     "start": "node dist/index.js",
     "lint": "eslint src/**/*.ts",
-    "lint:fix": "eslint src/**/*.ts --fix"
+    "lint:fix": "eslint src/**/*.ts --fix",
+    "clean": "rm -rf dist public/*.js public/*.js.map"
   },
   "keywords": [],
   "author": "Oleksii Muraviov",
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "dotenv": "^17.2.1",
     "express": "^5.1.0",
     "ws": "^8.18.3"
   },
@@ -24,6 +28,7 @@
     "@types/ws": "^8.18.1",
     "@typescript-eslint/eslint-plugin": "^8.40.0",
     "@typescript-eslint/parser": "^8.40.0",
+    "concurrently": "^9.2.0",
     "eslint": "^9.33.0",
     "nodemon": "^3.1.10",
     "ts-node": "^10.9.2",

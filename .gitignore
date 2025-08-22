@@ -5,3 +5,5 @@ dist/
 *.local
 *.local.*
 .DS_Store
+public/*.js
+public/*.js.map

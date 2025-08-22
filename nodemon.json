@@ -1,5 +1,6 @@
 {
   "watch": ["src"],
-  "ext": "ts",
-  "exec": "ts-node src/index.ts"
+  "ext": "ts,js",
+  "ignore": ["src/frontend", "src/frontend/**"],
+  "exec": "ts-node -P tsconfig.backend.json src/index.ts"
 }

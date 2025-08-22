@@ -76,30 +76,85 @@ npm init -y
 
 ```bash
 npm install express ws
-npm install --save-dev typescript @types/node @types/express @types/ws eslint @typescript-eslint/parser @typescript-eslint/eslint-plugin nodemon ts-node
+npm install --save-dev typescript @types/node @types/express @types/ws eslint @typescript-eslint/parser @typescript-eslint/eslint-plugin nodemon ts-node concurently
 ```
 
 ### Create configuration files
 
-#### Create tsconfig.json
+#### Create tsconfig.frontend.json
+
 ```bash
-tsc --init --target ES2020 --module commonjs --outDir ./dist --rootDir ./src --strict --esModuleInterop --skipLibCheck --resolveJsonModule
+tsc --init \
+  --target ES2020 \
+  --module ES2020 \
+  --lib "DOM,ES2020" \
+  --rootDir ./src/frontend \
+  --outDir ./public \
+  --strict true \
+  --esModuleInterop true \
+  --skipLibCheck true \
+  --forceConsistentCasingInFileNames true \
+  --sourceMap true
+mv tsconfig.json tsconfig.frontend.json
 ```
 
-### Create nodemon.json
+Then add include/exclude sections to `tsconfig.frontend.json`:
+
+```json
+{
+  "compilerOptions": { ... },
+  "include": ["src/frontend/**/*"],
+}
+```
+
+```bash
+content=$(jq '. + {include: ["src/frontend/**/*"]}' tsconfig.frontend.json) && echo "$content" > tsconfig.frontend.json
+```
+
+#### Create tsconfig.backend.json
+
+```bash
+tsc --init \
+  --target ES2020 \
+  --module commonjs \
+  --outDir ./dist \
+  --rootDir ./src \
+  --strict \
+  --esModuleInterop \
+  --skipLibCheck \
+  --resolveJsonModule
+mv tsconfig.json tsconfig.backend.json
+```
+
+Then add include/exclude sections to `tsconfig.backend.json`:
+
+```json
+{
+  "compilerOptions": { ... },
+  "include": ["src/**/*"],
+  "exclude": ["src/frontend"]
+}
+```
+
+```bash
+content=$(jq '. + {include: ["src/**/*"], exclude: ["src/frontend"]}' tsconfig.backend.json) && echo "$content" > tsconfig.backend.json
+```
+
+#### Create nodemon.json
 
 ```bash
 echo "Creating nodemon.json..."
 cat > nodemon.json << 'EOF'
 {
   "watch": ["src"],
-  "ext": "ts",
-  "exec": "ts-node src/index.ts"
+  "ext": "ts,js",
+  "ignore": ["src/frontend", "src/frontend/**"],
+  "exec": "ts-node -P tsconfig.backend.json src/index.ts"
 }
 EOF
 ```
 
-### Create .eslintrc.json
+#### Create .eslintrc.json
 ```bash
 echo "Creating .eslintrc.json..."
 cat > .eslintrc.json << 'EOF'
@@ -125,10 +180,14 @@ EOF
 
 #### Update package.json scripts
 ```bash
-npm pkg set scripts.dev="nodemon src/index.ts" scripts.build="tsc"
+npm pkg set scripts.watch:client="tsc -p tsconfig.frontend.json --watch"
+npm pkg set scripts.watch:dist="nodemon"
+npm pkg set scripts.build="tsc -p tsconfig.backend.json"
+npm pkg set 'scripts.dev=concurrently "npm:watch:client" "npm:watch:dist"'
 npm pkg set scripts.start="node dist/index.js"
 npm pkg set scripts.lint="eslint src/**/*.ts"
 npm pkg set scripts.lint:fix="eslint src/**/*.ts --fix"
+npm pkg set scripts.clean="rm -rf dist public/*.js public/*.js.map"
 ```
 
 ### Create .gitignore
@@ -139,9 +198,9 @@ node_modules/
 dist/
 *.log
 .env
-*.local
-*.local.*
+*.{local,local.*}
 .DS_Store
+public/*.{js,js.map}
 EOF
 ```
 
@@ -163,7 +222,7 @@ gh repo create BugShooter/awd-express-websocket-app \
 
 ## Development
 
-1. Start the development server with nodemon:
+1. Start the development server with hot reload:
    ```bash
    npm run dev
    ```
@@ -178,12 +237,17 @@ gh repo create BugShooter/awd-express-websocket-app \
    npm start
    ```
 
-4. Run ESLint:
+4. Clean compiled files:
+   ```bash
+   npm run clean
+   ```
+
+5. Run ESLint:
    ```bash
    npm run lint
    ```
 
-5. Fix ESLint issues:
+6. Fix ESLint issues:
    ```bash
    npm run lint:fix
    ```
